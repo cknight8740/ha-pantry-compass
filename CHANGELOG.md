@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- README restyled to match the other project READMEs; adds the tailnet and MagicDNS setup (`ha dns options --servers dns://100.100.100.100`), the 2026.11 Marketplace install and an update path that does not depend on the store.
+
 ## [0.1.1] - 2026-12-13
 
 ### Changed
