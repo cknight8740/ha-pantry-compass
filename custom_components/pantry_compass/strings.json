@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Pantry Compass",
+        "description": "Create a token in Pantry Compass under Users > API tokens, with the read scope (and the shopping scope for shopping lists).",
+        "data": {
+          "url": "URL",
+          "api_token": "API token",
+          "verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "url": "For example https://pantry.your-tailnet.ts.net",
+          "api_token": "Starts with pc_"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate Pantry Compass",
+        "description": "The token for {url} was rejected. Paste a new one.",
+        "data": {
+          "api_token": "API token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect",
+      "invalid_auth": "Invalid or revoked API token",
+      "missing_scope": "The token needs the read scope"
+    },
+    "abort": {
+      "already_configured": "This server is already configured",
+      "reauth_successful": "Re-authentication was successful"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "scan_interval_minutes": "Update interval (minutes)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "backup_overdue": { "name": "Backup overdue" }
+    },
+    "sensor": {
+      "expired": { "name": "Expired items", "unit_of_measurement": "items" },
+      "expiring": { "name": "Expiring soon", "unit_of_measurement": "items" },
+      "unknown_expiry": { "name": "Unknown expiry", "unit_of_measurement": "items" },
+      "below_minimum": { "name": "Below minimum", "unit_of_measurement": "products" },
+      "days_of_food": { "name": "Days of food" },
+      "days_of_water": { "name": "Days of water" },
+      "shopping_open_items": { "name": "Shopping items open", "unit_of_measurement": "items" },
+      "notifications": { "name": "Notifications", "unit_of_measurement": "notifications" },
+      "last_backup": { "name": "Last backup" }
+    }
+  }
+}
