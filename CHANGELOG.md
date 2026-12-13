@@ -1,6 +1,14 @@
 # Changelog
 
-## [0.1.0] - unreleased
+## [0.1.1] - 2026-12-13
+
+### Changed
+- Days of food and Days of water are plain numbers in days with one decimal (for example "0.3 days") instead of durations ("0d 7h"). Long-term statistics for these two sensors restart under the new unit; Home Assistant may offer to fix the old statistics under Developer tools > Statistics.
+
+### Added
+- Brand icon (`brand/icon.png`, `icon@2x.png`) from the Pantry Compass app icon. Shown on Home Assistant 2026.3 and later, which read brand images from the integration folder.
+
+## [0.1.0] - 2026-12-13
 
 ### Added
 - Config flow (URL, API token, certificate check), re-authentication when the token is rejected, and an option for the update interval.

@@ -13,7 +13,7 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import EntityCategory, UnitOfTime
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
@@ -40,6 +40,8 @@ def _alert_items(group: str) -> Callable[[PantryCompassData], dict[str, Any]]:
     return attrs
 
 
+# Plain numbers in "days", not the duration device class: a duration renders 0.3 days
+# as "0d 7h", which reads oddly for an estimate of how long supplies last.
 def _days(kind: str) -> Callable[[PantryCompassData], Any]:
     def value(d: PantryCompassData) -> float | None:
         raw = d.summary["preparedness"][f"days_of_{kind}"]
@@ -101,8 +103,6 @@ SENSORS: tuple[PantryCompassSensorDescription, ...] = (
     PantryCompassSensorDescription(
         key="days_of_food",
         translation_key="days_of_food",
-        device_class=SensorDeviceClass.DURATION,
-        native_unit_of_measurement=UnitOfTime.DAYS,
         suggested_display_precision=1,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=_days("food"),
@@ -111,8 +111,6 @@ SENSORS: tuple[PantryCompassSensorDescription, ...] = (
     PantryCompassSensorDescription(
         key="days_of_water",
         translation_key="days_of_water",
-        device_class=SensorDeviceClass.DURATION,
-        native_unit_of_measurement=UnitOfTime.DAYS,
         suggested_display_precision=1,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=_days("water"),

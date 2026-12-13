@@ -43,18 +43,46 @@
   },
   "entity": {
     "binary_sensor": {
-      "backup_overdue": { "name": "Backup overdue" }
+      "backup_overdue": {
+        "name": "Backup overdue"
+      }
     },
     "sensor": {
-      "expired": { "name": "Expired items", "unit_of_measurement": "items" },
-      "expiring": { "name": "Expiring soon", "unit_of_measurement": "items" },
-      "unknown_expiry": { "name": "Unknown expiry", "unit_of_measurement": "items" },
-      "below_minimum": { "name": "Below minimum", "unit_of_measurement": "products" },
-      "days_of_food": { "name": "Days of food" },
-      "days_of_water": { "name": "Days of water" },
-      "shopping_open_items": { "name": "Shopping items open", "unit_of_measurement": "items" },
-      "notifications": { "name": "Notifications", "unit_of_measurement": "notifications" },
-      "last_backup": { "name": "Last backup" }
+      "expired": {
+        "name": "Expired items",
+        "unit_of_measurement": "items"
+      },
+      "expiring": {
+        "name": "Expiring soon",
+        "unit_of_measurement": "items"
+      },
+      "unknown_expiry": {
+        "name": "Unknown expiry",
+        "unit_of_measurement": "items"
+      },
+      "below_minimum": {
+        "name": "Below minimum",
+        "unit_of_measurement": "products"
+      },
+      "days_of_food": {
+        "name": "Days of food",
+        "unit_of_measurement": "days"
+      },
+      "days_of_water": {
+        "name": "Days of water",
+        "unit_of_measurement": "days"
+      },
+      "shopping_open_items": {
+        "name": "Shopping items open",
+        "unit_of_measurement": "items"
+      },
+      "notifications": {
+        "name": "Notifications",
+        "unit_of_measurement": "notifications"
+      },
+      "last_backup": {
+        "name": "Last backup"
+      }
     }
   }
 }
