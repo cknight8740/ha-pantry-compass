@@ -22,7 +22,7 @@ Data is polled every 5 minutes by default (change it under the integration's **C
 ## Requirements
 
 - Pantry Compass with API tokens (the release after PR #26, schema migration `accounts.0003_api_token`).
-- Home Assistant 2025.2 or later.
+- Home Assistant 2025.2 or later (2026.3 or later to show the integration's icon).
 - Network access from Home Assistant to Pantry Compass. With the recommended setup (Pantry Compass behind `tailscale serve`), install the **Tailscale** add-on on Home Assistant OS so it joins your tailnet, then use the `https://<host>.<tailnet>.ts.net` address.
 
 ## Install
