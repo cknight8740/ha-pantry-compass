@@ -10,7 +10,7 @@
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Install](https://img.shields.io/badge/Install-Marketplace%20%2F%20HACS-41BDF5?style=for-the-badge)
 ![IoT Class](https://img.shields.io/badge/IoT%20Class-Local%20Polling-475569?style=for-the-badge)
-![Version](https://img.shields.io/badge/Version-0.1.1-success?style=for-the-badge)
+![Version](https://img.shields.io/badge/Version-0.1.2-success?style=for-the-badge)
 
 **A Home Assistant custom integration for Pantry Compass, the
 self-hosted household food inventory. It adds pantry sensors and turns
@@ -21,7 +21,8 @@ each shopping list into a Home Assistant to-do list.**
 [Requirements](#requirements) •
 [Install](#install) •
 [Updating](#updating) •
-[Development](#development)
+[Development](#development) •
+[Roadmap](#roadmap)
 
 </div>
 
@@ -206,6 +207,20 @@ ruff check . && ruff format --check . && pytest
 Changes go through pull requests with CI green. See
 [CHANGELOG.md](CHANGELOG.md) for release history and
 [AGENTS.md](AGENTS.md) for engineering notes.
+
+---
+
+## Roadmap
+
+| Version | Scope | Status |
+| :--- | :--- | :--- |
+| 0.1.0 | Setup in the Home Assistant UI, pantry sensors, a to-do list per shopping list, diagnostics | Done (2026-12-13) |
+| 0.1.1 | Brand icon, days of food and water as plain numbers | Done (2026-12-13) |
+| 0.1.2 | Correct minimum Home Assistant version (2025.12), one unreadable shopping list no longer affects the sensors, lists refresh after a partial delete | Done (2026-12-24) |
+| Next | GitHub releases, so the store tracks versions instead of commits | Not started |
+
+New sensors depend on what Pantry Compass offers, so larger additions
+start in that project.
 
 ---
 
