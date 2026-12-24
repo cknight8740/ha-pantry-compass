@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed
+- README: added a roadmap and corrected the version badge.
+
 ## [0.1.2] - 2026-12-24
 
 ### Fixed
