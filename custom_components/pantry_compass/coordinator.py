@@ -48,6 +48,7 @@ class PantryCompassCoordinator(DataUpdateCoordinator[PantryCompassData]):
             update_interval=timedelta(minutes=minutes) if minutes else DEFAULT_SCAN_INTERVAL,
         )
         self.client = client
+        self._failing: set[str] = set()
 
     async def _async_update_data(self) -> PantryCompassData:
         try:
@@ -61,14 +62,32 @@ class PantryCompassCoordinator(DataUpdateCoordinator[PantryCompassData]):
 
         lists: dict[str, dict[str, Any]] | None
         try:
-            lists = {}
-            for entry in await self.client.async_get_shopping_lists():
-                detail = await self.client.async_get_shopping_list(entry["id"])
-                lists[detail["id"]] = detail
+            lists = await self._async_get_lists()
         except MissingScope:
             lists = None
         except InvalidAuth as err:
             raise ConfigEntryAuthFailed("The API token was rejected") from err
-        except CannotConnect as err:
-            raise UpdateFailed(f"Cannot read shopping lists: {err}") from err
         return PantryCompassData(summary=summary, shopping_lists=lists)
+
+    async def _async_get_lists(self) -> dict[str, dict[str, Any]]:
+        """Read every list, leaving out any that fail so only their entities are unavailable."""
+        lists: dict[str, dict[str, Any]] = {}
+        failing: dict[str, CannotConnect] = {}
+        try:
+            index = await self.client.async_get_shopping_lists()
+        except CannotConnect as err:
+            index = []
+            failing["the list of shopping lists"] = err
+        for entry in index:
+            try:
+                detail = await self.client.async_get_shopping_list(entry["id"])
+            except CannotConnect as err:
+                failing[f"shopping list {entry['id']}"] = err
+                continue
+            lists[detail["id"]] = detail
+        # Log when a problem starts, not on every poll.
+        for what, err in failing.items():
+            if what not in self._failing:
+                _LOGGER.warning("Cannot read %s: %s", what, err)
+        self._failing = set(failing)
+        return lists

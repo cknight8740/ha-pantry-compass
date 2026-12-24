@@ -6,7 +6,7 @@
 
 ### Your pantry, on your dashboard.
 
-![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2025.2%2B-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)
+![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2025.12%2B-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Install](https://img.shields.io/badge/Install-Marketplace%20%2F%20HACS-41BDF5?style=for-the-badge)
 ![IoT Class](https://img.shields.io/badge/IoT%20Class-Local%20Polling-475569?style=for-the-badge)
@@ -96,7 +96,7 @@ straight away.
 | Requirement | Detail |
 | :--- | :--- |
 | Pantry Compass | A version with API tokens (schema migration `accounts.0003_api_token`). |
-| Home Assistant | 2025.2 or later. The integration icon shows on 2026.3 or later. |
+| Home Assistant | 2025.12 or later. The integration icon shows on 2026.3 or later. |
 | Network | Home Assistant must reach Pantry Compass. With Pantry Compass behind `tailscale serve`, Home Assistant must be on the same tailnet. |
 
 ### Put Home Assistant on the Tailnet

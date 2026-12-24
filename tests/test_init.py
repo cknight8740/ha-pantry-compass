@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from http import HTTPStatus
+from unittest.mock import patch
 
 import pytest
 from homeassistant.components.todo import DOMAIN as TODO_DOMAIN
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_API_TOKEN, CONF_URL
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
@@ -139,6 +141,61 @@ async def test_no_shopping_scope_means_no_todo(hass, aioclient_mock, summary, li
     assert entry.state is ConfigEntryState.LOADED
     assert hass.states.get("sensor.pantry_compass_expired_items") is not None
     assert not hass.states.async_entity_ids(TODO_DOMAIN)
+
+
+async def test_unreadable_list_leaves_the_rest_available(
+    hass, aioclient_mock, summary, list_detail, caplog
+):
+    _mock_api(aioclient_mock, summary, list_detail)
+    entry = await _setup(hass)
+    assert hass.states.get("todo.pantry_compass_groceries").state == "1"
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(f"{API}/integrations/ha/summary", json=summary)
+    aioclient_mock.get(
+        f"{API}/shopping-lists", json=[*LISTS, {**LISTS[0], "id": "list-2", "name": "Hardware"}]
+    )
+    aioclient_mock.get(f"{API}/shopping-lists/list-1", status=HTTPStatus.INTERNAL_SERVER_ERROR)
+    aioclient_mock.get(
+        f"{API}/shopping-lists/list-2", json={**list_detail, "id": "list-2", "name": "Hardware"}
+    )
+    for _ in range(2):
+        await entry.runtime_data.async_refresh()
+        await hass.async_block_till_done()
+
+    assert hass.states.get("sensor.pantry_compass_expired_items").state == "1"
+    assert hass.states.get("todo.pantry_compass_hardware").state == "1"
+    groceries = hass.states.get("todo.pantry_compass_groceries")
+    assert groceries.state == "unavailable"
+    assert groceries.attributes["friendly_name"] == "Pantry Compass Groceries"
+    assert caplog.text.count("Cannot read shopping list list-1") == 1
+
+
+async def test_unreadable_list_index_keeps_sensors(hass, aioclient_mock, summary):
+    aioclient_mock.get(f"{API}/integrations/ha/summary", json=summary)
+    aioclient_mock.get(f"{API}/shopping-lists", status=HTTPStatus.INTERNAL_SERVER_ERROR)
+    entry = await _setup(hass)
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.get("sensor.pantry_compass_expired_items").state == "1"
+
+
+async def test_delete_failing_partway_still_refreshes(hass, aioclient_mock, summary, list_detail):
+    _mock_api(aioclient_mock, summary, list_detail)
+    aioclient_mock.delete(f"{API}/shopping-items/item-1", status=204)
+    aioclient_mock.delete(f"{API}/shopping-items/item-2", status=HTTPStatus.INTERNAL_SERVER_ERROR)
+    entry = await _setup(hass)
+    with (
+        patch.object(entry.runtime_data, "async_request_refresh") as refresh,
+        pytest.raises(HomeAssistantError),
+    ):
+        await hass.services.async_call(
+            TODO_DOMAIN,
+            "remove_item",
+            {"item": ["item-1", "item-2"]},
+            target={"entity_id": "todo.pantry_compass_groceries"},
+            blocking=True,
+        )
+    refresh.assert_awaited_once()
 
 
 async def test_rejected_token_starts_reauth(hass, aioclient_mock):

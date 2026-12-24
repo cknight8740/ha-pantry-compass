@@ -70,6 +70,7 @@ class ShoppingListTodo(PantryCompassEntity, TodoListEntity):
     def __init__(self, coordinator: PantryCompassCoordinator, list_id: str) -> None:
         super().__init__(coordinator, f"shopping_list_{list_id}")
         self._list_id = list_id
+        self._last_name: str | None = None
 
     @property
     def _list(self) -> dict[str, Any] | None:
@@ -82,8 +83,10 @@ class ShoppingListTodo(PantryCompassEntity, TodoListEntity):
 
     @property
     def name(self) -> str | None:
-        sl = self._list
-        return sl["name"] if sl else None
+        # Keep the name while the list can't be read, so the entity isn't renamed.
+        if sl := self._list:
+            self._last_name = sl["name"]
+        return self._last_name
 
     @property
     def todo_items(self) -> list[TodoItem] | None:
@@ -112,9 +115,12 @@ class ShoppingListTodo(PantryCompassEntity, TodoListEntity):
         await self._call(self.coordinator.client.async_update_item(item.uid or "", changes))
 
     async def async_delete_todo_items(self, uids: list[str]) -> None:
-        for uid in uids:
-            await self._call(self.coordinator.client.async_delete_item(uid), refresh=False)
-        await self.coordinator.async_request_refresh()
+        try:
+            for uid in uids:
+                await self._call(self.coordinator.client.async_delete_item(uid), refresh=False)
+        finally:
+            # Also after a failure partway: the items before it are already gone.
+            await self.coordinator.async_request_refresh()
 
     async def _call(self, coro: Any, *, refresh: bool = True) -> None:
         try:

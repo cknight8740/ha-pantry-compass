@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-24
+
+### Fixed
+- The minimum Home Assistant version is 2025.12, not 2025.2. The integration uses Home Assistant features that older versions don't have, so it failed to load or show shopping lists there.
+- One shopping list that can't be read no longer makes every sensor unavailable. Only that list's to-do entity becomes unavailable, and it keeps its name.
+- When deleting several to-do items fails partway, the list refreshes and no longer shows items that are already gone.
+
 ### Changed
 - README restyled to match the other project READMEs; adds the tailnet and MagicDNS setup (`ha dns options --servers dns://100.100.100.100`), the 2026.11 Marketplace install and an update path that does not depend on the store.
 
