@@ -2,7 +2,14 @@
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-26
+
+### Removed
+- The Days of food and Days of water sensors. Pantry Compass 0.8.0 no longer sends these values, so both failed to load. After updating, Home Assistant may still list the two old entities as no longer provided; open each one's settings and delete it.
+
 ### Changed
+- README: the installation steps can be followed literally, with the current Marketplace, HACS and Pantry Compass screens.
+- The setup window names the place where Pantry Compass makes tokens now.
 - README: added a roadmap and corrected the version badge.
 
 ## [0.1.2] - 2026-12-24

@@ -13,7 +13,7 @@ URL = "https://pantry.example.ts.net"
 TOKEN = "pc_testtoken_0123456789abcdefghijklmnopqrstuv"
 
 SUMMARY: dict[str, Any] = {
-    "version": "0.7.0-dev",
+    "version": "0.9.1",
     "as_of": "2026-12-13",
     "inventory": {
         "expiring_until": "2026-12-20",
@@ -29,12 +29,6 @@ SUMMARY: dict[str, Any] = {
             "count": 1,
             "items": [{"product_name": "Salt", "location_name": "Pantry", "expires_on": None}],
         },
-    },
-    "preparedness": {
-        "estimate": True,
-        "scope": "shelf_stable",
-        "days_of_food": "12.40",
-        "days_of_water": None,
     },
     "shopping_lists": [{"id": "list-1", "name": "Groceries", "open_items": 1, "checked_items": 1}],
     "notifications": 3,

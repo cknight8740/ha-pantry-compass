@@ -40,21 +40,6 @@ def _alert_items(group: str) -> Callable[[PantryCompassData], dict[str, Any]]:
     return attrs
 
 
-# Plain numbers in "days", not the duration device class: a duration renders 0.3 days
-# as "0d 7h", which reads oddly for an estimate of how long supplies last.
-def _days(kind: str) -> Callable[[PantryCompassData], Any]:
-    def value(d: PantryCompassData) -> float | None:
-        raw = d.summary["preparedness"][f"days_of_{kind}"]
-        return None if raw is None else float(raw)
-
-    return value
-
-
-def _preparedness_attrs(d: PantryCompassData) -> dict[str, Any]:
-    prep = d.summary["preparedness"]
-    return {"estimate": prep["estimate"], "scope": prep["scope"]}
-
-
 def _last_backup(d: PantryCompassData) -> datetime | None:
     raw = d.summary["backup"]["last_backup_at"]
     return dt_util.parse_datetime(raw) if raw else None
@@ -99,22 +84,6 @@ SENSORS: tuple[PantryCompassSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=_alert_count("below_minimum"),
         attrs_fn=_alert_items("below_minimum"),
-    ),
-    PantryCompassSensorDescription(
-        key="days_of_food",
-        translation_key="days_of_food",
-        suggested_display_precision=1,
-        state_class=SensorStateClass.MEASUREMENT,
-        value_fn=_days("food"),
-        attrs_fn=_preparedness_attrs,
-    ),
-    PantryCompassSensorDescription(
-        key="days_of_water",
-        translation_key="days_of_water",
-        suggested_display_precision=1,
-        state_class=SensorStateClass.MEASUREMENT,
-        value_fn=_days("water"),
-        attrs_fn=_preparedness_attrs,
     ),
     PantryCompassSensorDescription(
         key="shopping_open_items",

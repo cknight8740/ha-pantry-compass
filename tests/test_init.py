@@ -57,12 +57,6 @@ async def test_sensors(hass, aioclient_mock, summary, list_detail):
         == "2026-12-20"
     )
     assert hass.states.get("sensor.pantry_compass_below_minimum").state == "1"
-    food = hass.states.get("sensor.pantry_compass_days_of_food")
-    assert float(food.state) == pytest.approx(12.4)
-    assert food.attributes["estimate"] is True
-    assert food.attributes["unit_of_measurement"] == "days"
-    assert "device_class" not in food.attributes
-    assert hass.states.get("sensor.pantry_compass_days_of_water").state == "unknown"
     assert hass.states.get("sensor.pantry_compass_shopping_items_open").state == "1"
     assert hass.states.get("sensor.pantry_compass_notifications").state == "3"
     assert hass.states.get("sensor.pantry_compass_last_backup").state == "2026-12-12T03:00:00+00:00"
