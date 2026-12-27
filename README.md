@@ -10,10 +10,10 @@
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Install](https://img.shields.io/badge/Install-Marketplace%20%2F%20HACS-41BDF5?style=for-the-badge)
 ![IoT Class](https://img.shields.io/badge/IoT%20Class-Local%20Polling-475569?style=for-the-badge)
-![Version](https://img.shields.io/badge/Version-0.1.2-success?style=for-the-badge)
+![Version](https://img.shields.io/badge/Version-0.1.3-success?style=for-the-badge)
 
 **A Home Assistant custom integration for Pantry Compass, the
-self-hosted household food inventory. It adds pantry sensors and turns
+self-hosted household meal planner and grocery app. It adds pantry sensors and turns
 each shopping list into a Home Assistant to-do list.**
 
 [Overview](#overview) •
@@ -69,8 +69,6 @@ All entities belong to one **Pantry Compass** service device.
 | `sensor.pantry_compass_expiring_soon` | Batches expiring within your "expiring soon" window (`expiring_until` attribute). |
 | `sensor.pantry_compass_below_minimum` | Products under their minimum, plus status-tracked products marked low or out. |
 | `sensor.pantry_compass_unknown_expiry` | Batches with no date. Disabled by default. |
-| `sensor.pantry_compass_days_of_food` | Preparedness estimate in days: shelf-stable stock, expired excluded. |
-| `sensor.pantry_compass_days_of_water` | The same for water. Unknown until household members are set up in Pantry Compass. |
 | `sensor.pantry_compass_shopping_items_open` | Unticked items across active shopping lists. |
 | `sensor.pantry_compass_notifications` | Active in-app notifications. |
 | `sensor.pantry_compass_last_backup` | Time of the newest backup (diagnostic). |
@@ -96,59 +94,118 @@ straight away.
 
 | Requirement | Detail |
 | :--- | :--- |
-| Pantry Compass | A version with API tokens (schema migration `accounts.0003_api_token`). |
-| Home Assistant | 2025.12 or later. The integration icon shows on 2026.3 or later. |
-| Network | Home Assistant must reach Pantry Compass. With Pantry Compass behind `tailscale serve`, Home Assistant must be on the same tailnet. |
-
-### Put Home Assistant on the Tailnet
-
-1. Install the **Tailscale** app (formerly add-on) in Home Assistant and sign it in to your tailnet.
-2. Make Home Assistant resolve MagicDNS names. From the Terminal & SSH app:
-
-```sh
-ha dns options --servers dns://100.100.100.100
-ha dns restart
-```
-
-3. Check that `https://<host>.<tailnet>.ts.net` opens from Home Assistant before adding the integration.
-
-> [!IMPORTANT]
-> Without step 2, setup fails with **Failed to connect** because Home
-> Assistant cannot resolve the `ts.net` name, even though Tailscale is
-> connected.
+| Pantry Compass | 0.8.0 or later, running and opening in your browser at an `https://` address. It is a private project, so this integration is only useful to people who run it. |
+| Pantry Compass sign-in | The owner account. Only an owner can make the token in step 2. |
+| Home Assistant | 2025.12 or later, with an administrator account. The integration icon shows on 2026.3 or later. |
+| Network | Home Assistant must reach Pantry Compass. If its address ends in `.ts.net`, do step 1 first. |
 
 ---
 
 ## Install
 
-### Step 1 — Download the Integration
+### Step 1 — Put Home Assistant on Your Tailnet
 
-**Home Assistant 2026.11 and later (built-in Marketplace):** add
-`https://github.com/cknight8740/ha-pantry-compass` as a custom
-repository, download **Pantry Compass**, and restart Home Assistant.
+Only needed when your Pantry Compass address ends in `.ts.net`, and only
+possible on Home Assistant OS, which has apps (formerly add-ons).
 
-**Earlier versions with HACS:** HACS > ⋮ > **Custom repositories**, add
-the URL above with type **Integration**, download **Pantry Compass**,
-then restart.
+1. In Home Assistant, open **Settings > Apps**, find **Tailscale** in the
+   app store, select **Install**, then **Start**.
+2. Select **Open Web UI** and sign in with the Tailscale account that
+   Pantry Compass is on. Use Chrome on a computer; this page doesn't work
+   in every browser.
+3. Install and start the **Terminal & SSH** app the same way, and open
+   its Web UI. Make Home Assistant look names up through Tailscale:
 
-**Manual:** copy `custom_components/pantry_compass` into
-`config/custom_components/` and restart.
+   ```sh
+   ha dns options --servers dns://100.100.100.100
+   ha dns restart
+   ```
 
-### Step 2 — Create an API Token
+   The first line replaces any DNS servers set there before.
+4. In the same terminal, check that it can reach Pantry Compass. Change
+   the address to your own:
 
-In Pantry Compass, sign in as an owner, open **Users > API tokens**,
-create a token named "Home Assistant" with the **read** and
-**shopping** scopes, and copy it. It is shown only once.
+   ```sh
+   curl -sS -o /dev/null -w "%{http_code}\n" https://pantry.tail1234.ts.net/health/ready
+   ```
 
-### Step 3 — Add the Integration
+   It has to print `200`. "Could not resolve host" means part 3 did not
+   work.
 
-**Settings > Devices & services > Add integration > Pantry Compass.**
-Enter the `https://<host>.<tailnet>.ts.net` address and the token.
+### Step 2 — Make a Token in Pantry Compass
+
+1. Open Pantry Compass in your browser and sign in as the owner.
+2. Open **Settings > Sign-ins and connections** and scroll to **Home
+   Assistant and scripts**.
+3. Leave the name **Home Assistant** and both boxes under **It may**
+   ticked. Without the grocery list box you get the sensors but no to-do
+   list.
+4. Select **Create token**, then **Copy**. The token starts with `pc_`
+   and is shown only once, so keep the page open until step 4 is done.
+
+### Step 3 — Download the Integration
+
+Use the part that matches your version, which is shown under
+**Settings > About**.
+
+**Home Assistant 2026.11 or later (Marketplace)**
+
+1. Adding a link needs a free GitHub account. Open **Settings > Devices &
+   services > Marketplace**, open the three-dot menu on the
+   **Marketplace** entry, select **Reconfigure**, then **Continue**, and
+   follow the GitHub link and code it shows.
+2. Open **Settings > Marketplace**. The first time, read and accept the
+   warning.
+3. Select **Add from link** in the upper-right corner, paste this address
+   and select **Add**. If it asks for a type, choose **Integration**.
+
+   ```text
+   https://github.com/cknight8740/ha-pantry-compass
+   ```
+
+4. Select **Pantry Compass** in the list, then **Install**, and
+   **Install** again in the window that opens.
+5. Restart: **Settings > System**, the power button in the upper-right
+   corner, **Restart Home Assistant**.
+
+**Home Assistant 2025.12 to 2026.10 (HACS)**
+
+1. If **HACS** is not in the sidebar, [install it](https://www.hacs.xyz/docs/use/)
+   first.
+2. Open **HACS**, open the three-dot menu in the upper-right corner and
+   select **Custom repositories**.
+3. Paste the address above, choose the type **Integration** and select
+   **Add**.
+4. Search for **Pantry Compass**, open it and select **Download**, twice.
+5. Restart: **Settings > System**, the power button in the upper-right
+   corner, **Restart Home Assistant**.
+
+**Without a store:** run the commands under
+[Updating without the store](#updating-without-the-store). They also
+work for a first install.
+
+### Step 4 — Connect It
+
+1. Open **Settings > Devices & services**, select **Add integration**,
+   search for **Pantry Compass** and select it.
+2. **URL:** the address you open Pantry Compass at, with `https://` in
+   front. **API token:** the token from step 2. Leave **Verify SSL
+   certificate** on.
+3. Select **Submit**.
+
+The **Pantry Compass** device now appears with its sensors, and your
+grocery list appears under **To-do lists** in the sidebar.
+
+| Message | What to do |
+| :--- | :--- |
+| Failed to connect | Home Assistant can't reach the address. Repeat the check at the end of step 1. |
+| Invalid or revoked API token | Make a new token in step 2 and paste all of it, including `pc_`. |
+| The token needs the read scope | Make a new token with both boxes ticked. |
 
 > [!TIP]
-> If the token is revoked, Home Assistant raises a
-> re-authentication prompt; paste a new token there. The entities and
-> their history are kept.
+> If the token is removed later, Home Assistant asks you to sign in
+> again; paste a new token there. The entities and their history are
+> kept.
 
 ---
 
@@ -159,14 +216,18 @@ Updates**. Install it and restart Home Assistant.
 
 > [!NOTE]
 > The repository has no GitHub releases yet, so the store tracks
-> commits and may take a while to notice a new one. How to force a
-> check in the 2026.11 Marketplace has not been verified.
+> commits. The Marketplace checks added repositories every 48 hours, and
+> only while GitHub is connected. In HACS, open the repository's
+> three-dot menu and select **Update information** to check now.
 
-To update without the store, copy the latest code over the installed
-copy from the Terminal & SSH app, then restart:
+### Updating Without the Store
+
+In the **Terminal & SSH** app, copy the latest code into place and
+restart. The `grep` line shows the version you now have:
 
 ```sh
 curl -sL https://github.com/cknight8740/ha-pantry-compass/archive/refs/heads/main.tar.gz | tar -xz -C /tmp
+mkdir -p /config/custom_components/pantry_compass
 cp -r /tmp/ha-pantry-compass-main/custom_components/pantry_compass/. /config/custom_components/pantry_compass/
 grep version /config/custom_components/pantry_compass/manifest.json
 ha core restart
@@ -182,7 +243,7 @@ entity history stay as they are.
 | Priority | Approach |
 | :--- | :--- |
 | Least privilege | A token reads the summary and changes shopping lists only; every other Pantry Compass endpoint refuses it. |
-| Revocable access | Tokens are revoked in Pantry Compass under **Users > API tokens**. |
+| Revocable access | Tokens are revoked in Pantry Compass under **Settings > Sign-ins and connections**. |
 | Stored credentials | The token lives in Home Assistant's config entry storage, like other integration credentials. |
 | Diagnostics | Downloaded diagnostics redact the token and the URL. |
 | Network | Traffic stays on your tailnet over HTTPS; nothing is exposed to the internet. |
@@ -217,6 +278,7 @@ Changes go through pull requests with CI green. See
 | 0.1.0 | Setup in the Home Assistant UI, pantry sensors, a to-do list per shopping list, diagnostics | Done (2026-12-13) |
 | 0.1.1 | Brand icon, days of food and water as plain numbers | Done (2026-12-13) |
 | 0.1.2 | Correct minimum Home Assistant version (2025.12), one unreadable shopping list no longer affects the sensors, lists refresh after a partial delete | Done (2026-12-24) |
+| 0.1.3 | Works with Pantry Compass 0.8 and later: days of food and water removed, token steps corrected | Done (2026-12-26) |
 | Next | GitHub releases, so the store tracks versions instead of commits | Not started |
 
 New sensors depend on what Pantry Compass offers, so larger additions
@@ -234,7 +296,7 @@ MIT. See [LICENSE](LICENSE).
 
 **Pantry Compass for Home Assistant**
 
-*Inventory. Intelligence. Preparedness.*
+*Your pantry, on your dashboard.*
 
 ![Home Assistant](https://img.shields.io/badge/Made%20for-Home%20Assistant-18BCF2?style=flat-square&logo=homeassistant&logoColor=white)
 ![Local](https://img.shields.io/badge/Local-Polling-475569?style=flat-square)

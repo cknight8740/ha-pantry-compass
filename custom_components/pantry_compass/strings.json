@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect to Pantry Compass",
-        "description": "Create a token in Pantry Compass under Users > API tokens, with the read scope (and the shopping scope for shopping lists).",
+        "description": "Create a token in Pantry Compass under Settings > Sign-ins and connections. Leave both boxes ticked to get the sensors and the grocery list.",
         "data": {
           "url": "URL",
           "api_token": "API token",
@@ -63,14 +63,6 @@
       "below_minimum": {
         "name": "Below minimum",
         "unit_of_measurement": "products"
-      },
-      "days_of_food": {
-        "name": "Days of food",
-        "unit_of_measurement": "days"
-      },
-      "days_of_water": {
-        "name": "Days of water",
-        "unit_of_measurement": "days"
       },
       "shopping_open_items": {
         "name": "Shopping items open",
